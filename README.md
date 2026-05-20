@@ -14,7 +14,7 @@
 配置持久化：保存用户的格式切换和颜色种子偏好。
 
 安装与环境
-Blender 版本：4.2.0 及以上
+Blender 版本：4.5lts 及以上
 安装方法：
     打开 Blender，进入编辑 (Edit) >偏好设置 (Preferences) >插件 (Add-ons)。
     点击安装 (Install)，选择本插件的主文件夹或压缩包。
