@@ -40,6 +40,25 @@ Blender 渲染辅助插件。一键把物体 ID、材质 ID、深度、白模、
 
 ---
 
+## 配套：批量渲染器（`batch_renderer/`）
+
+插件解决「一个工程怎么出全部通道」，`batch_renderer/` 解决「几百个工程怎么一把跑完」。
+独立 PySide6 窗口，**不进 Blender**，一个 `.blend` 一个 `blender -b` 子进程，崩了只算一个失败。
+
+```bash
+python batch_renderer/batch_renderer.py      # 需要 PySide6
+```
+
+- 支持把 `.blend` 或整个文件夹拖进窗口，自动扫描相机
+- 一行 = 一个 `.blend`（不是一行一个相机），行内按相机循环只改输出目录
+- 双击交互：工程 → 用 Blender 打开；相机 → 复选框（默认全选）；尺寸 → 改本行分辨率与采样；说明/结果 → 进存盘目录
+- 跑完自动关机、定时开跑、失败重试只补没成功的相机、崩溃后重启续跑
+- 全程不调用 `save_mainfile`，磁盘上的工程永远干净
+
+细节见 [`batch_renderer/README.md`](batch_renderer/README.md)。
+
+---
+
 ## 快速上手
 
 1. 打开或新建工程（**建议先保存一次**，输出目录跟着工程走）
@@ -192,7 +211,7 @@ Base Color `0.75` 灰、Roughness `1.0`、Metallic `0`、Specular `0`、Transmis
 ## 文件结构
 
 ```
-id_pass_toolkit/
+id_pass_toolkit/                  ← 插件本体，这一层要整个塞进 addons
 ├── __init__.py              主注册：UI、属性、构建与渲染算子
 ├── compat.py                4.x / 5.x 合成器接口差异封装
 ├── clay.py                  白模材质替换与还原
@@ -205,6 +224,17 @@ id_pass_toolkit/
 ├── utils.py                 颜色生成与节点工具
 ├── logger.py                日志系统
 └── logs/                    运行日志（自动生成）
+
+batch_renderer/                   ← 配套批量外壳，不进 addons
+├── batch_renderer.py        GUI 主程序（PySide6）：队列 / 设置 / 日志 / 调度
+├── idpass_job.py            Blender 侧 job 脚本（由 GUI 调用，不手动跑）
+├── scan_blend.py            Blender 侧扫描脚本（读 scene / 相机 / 分辨率）
+├── test_runner.py           无 GUI 的批量自测入口
+├── _devtest/                开发自测：双击交互断言 + 界面截图
+├── batch_config.json        界面设置（本机生成，已 gitignore）
+├── batch_queue.json         队列与状态（本机生成，已 gitignore）
+├── logs/                    每个工程一份完整输出（已 gitignore）
+└── work/                    临时 job 配置与 result json（已 gitignore）
 ```
 
 `.id_pass_cache.json`：缓存输出格式与固定种子，放在插件目录下。
@@ -212,6 +242,8 @@ id_pass_toolkit/
 ---
 
 ## 更新记录
+
+**仓库结构** — `batch_renderer/`（配套批量渲染器）已并入本仓库，与插件同库维护；其本机运行数据（`batch_config.json`、`batch_queue.json`、`logs/`、`work/`）不入库。
 
 **3.1.1** — 修白模里的黑瓶/彩瓶：玻璃改为「保留透明、颜色强制漂白」，判定收紧到只认 Glass/Refraction BSDF 与真实 Transmission 数值，Transparent/Translucent 及「接了贴图但值为 0」的假玻璃不再误判。AI58_009 上保留的玻璃从 28 种降到 9 种（含此前被误判的 12 个植物材质）。日志新增「其中 N 种已漂白为无色」。
 
