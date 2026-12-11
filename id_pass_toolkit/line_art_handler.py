@@ -2,6 +2,11 @@ import bpy
 import typing
 import re  # ← 新增
 
+from .compat import (
+    new_filter, filter_image_socket, filter_factor_socket,
+    new_invert, invert_color_socket,
+)
+
 def build_line_art_group(group_name: str, use_constant_edge: bool):
     """构建线稿节点组"""
     # 先清理同名旧组及所有 Blender 自动编号变体（如 线稿.001, 线稿.002）
@@ -56,10 +61,9 @@ def build_line_art_group(group_name: str, use_constant_edge: bool):
     group_input = ng.nodes.new("NodeGroupInput")
     group_input.name = "Group Input"
 
-    filter_node = ng.nodes.new("CompositorNodeFilter")
+    filter_node = new_filter(ng, "Sobel")
     filter_node.name = "Filter"
-    filter_node.filter_type = 'SOBEL'
-    filter_node.inputs[0].default_value = 1.0
+    filter_factor_socket(filter_node).default_value = 1.0
 
     map_range = ng.nodes.new("ShaderNodeMapRange")
     map_range.name = "Map Range"
@@ -69,11 +73,8 @@ def build_line_art_group(group_name: str, use_constant_edge: bool):
     map_range.inputs[3].default_value = 0.0
     map_range.inputs[4].default_value = 1.0
 
-    invert_color = ng.nodes.new("CompositorNodeInvert")
+    invert_color = new_invert(ng, factor=1.0, invert_color=True, invert_alpha=False)
     invert_color.name = "Invert Color"
-    invert_color.inputs[0].default_value = 1.0
-    invert_color.inputs[2].default_value = True
-    invert_color.inputs[3].default_value = False
 
     color_ramp = ng.nodes.new("ShaderNodeValToRGB")
     color_ramp.name = "Color Ramp"
@@ -109,10 +110,10 @@ def build_line_art_group(group_name: str, use_constant_edge: bool):
 
     # Initialize links
     ng.links.new(ng.nodes["Filter"].outputs[0], ng.nodes["Map Range"].inputs[0])
-    ng.links.new(ng.nodes["Group Input"].outputs[0], ng.nodes["Filter"].inputs[1])
+    ng.links.new(ng.nodes["Group Input"].outputs[0], filter_image_socket(ng.nodes["Filter"]))
     ng.links.new(ng.nodes["Invert Color"].outputs[0], ng.nodes["Group Output"].inputs[0])
     ng.links.new(ng.nodes["Group Input"].outputs[1], ng.nodes["Map Range"].inputs[1])
-    ng.links.new(ng.nodes["Color Ramp"].outputs[0], ng.nodes["Invert Color"].inputs[1])
+    ng.links.new(ng.nodes["Color Ramp"].outputs[0], invert_color_socket(ng.nodes["Invert Color"]))
     ng.links.new(ng.nodes["Map Range"].outputs[0], ng.nodes["Color Ramp"].inputs[0])
     ng.links.new(ng.nodes["Group Input"].outputs[2], ng.nodes["Map Range"].inputs[2])
 

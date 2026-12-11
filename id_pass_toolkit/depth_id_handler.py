@@ -1,5 +1,7 @@
 import bpy
 
+from .compat import new_invert, invert_color_socket
+
 
 def build_depth_group(group_name=None, use_constant=False):
     """构建深度合成节点组"""
@@ -49,11 +51,8 @@ def build_depth_group(group_name=None, use_constant=False):
     combine_color_______.inputs[3].default_value = 1.0
 
     # Node Invert Color | 反色
-    invert_color_____ = group.nodes.new("CompositorNodeInvert")
+    invert_color_____ = new_invert(group, factor=0.8950276374816895, invert_color=True, invert_alpha=False)
     invert_color_____.name = "Invert Color | 反色"
-    invert_color_____.invert_alpha = False
-    invert_color_____.invert_rgb = True
-    invert_color_____.inputs[0].default_value = 0.8950276374816895
 
     # Set locations
     group.nodes["Group Input | 组输入"].location = (-800.0, 0.0)
@@ -93,7 +92,7 @@ def build_depth_group(group_name=None, use_constant=False):
     )
     group.links.new(
         group.nodes["Combine Color | 合并颜色"].outputs[0],
-        group.nodes["Invert Color | 反色"].inputs[1]
+        invert_color_socket(group.nodes["Invert Color | 反色"])
     )
     group.links.new(
         group.nodes["Invert Color | 反色"].outputs[0],

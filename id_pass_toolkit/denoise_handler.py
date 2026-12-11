@@ -1,5 +1,7 @@
 import bpy
 
+from .compat import new_mix, new_denoise, denoise_socket
+
 
 def build_denoise_group(group_name=None, use_constant=False):
     """构建多通道降噪节点组"""
@@ -51,11 +53,9 @@ def build_denoise_group(group_name=None, use_constant=False):
 
     # 降噪节点
     def create_denoise(name):
-        n = group.nodes.new("CompositorNodeDenoise")
+        n = new_denoise(group, prefilter="Accurate", use_hdr=True)
         n.name = name
         n.hide = True
-        n.prefilter = 'ACCURATE'
-        n.use_hdr = True
         return n
 
     denoise_diff_dir = create_denoise("降噪 DiffDir")
@@ -67,13 +67,9 @@ def build_denoise_group(group_name=None, use_constant=False):
 
     # 混合节点 (乘法: 光照 * 颜色)
     def create_mix_mul(name):
-        n = group.nodes.new("CompositorNodeMixRGB")
+        n = new_mix(group, blend_type='MULTIPLY')
         n.name = name
         n.hide = True
-        n.blend_type = 'MULTIPLY'
-        n.use_alpha = False
-        n.use_clamp = False
-        n.inputs[0].default_value = 1.0
         return n
 
     mix_diff_dir = create_mix_mul("混合 DiffDir")
@@ -85,13 +81,9 @@ def build_denoise_group(group_name=None, use_constant=False):
 
     # 混合节点 (加法: 合并同类项)
     def create_mix_add(name):
-        n = group.nodes.new("CompositorNodeMixRGB")
+        n = new_mix(group, blend_type='ADD')
         n.name = name
         n.hide = True
-        n.blend_type = 'ADD'
-        n.use_alpha = False
-        n.use_clamp = False
-        n.inputs[0].default_value = 1.0
         return n
 
     add_diff = create_mix_add("合并 漫射")
@@ -133,8 +125,8 @@ def build_denoise_group(group_name=None, use_constant=False):
     # 1. 统一连接降噪辅助通道
     denoise_nodes = [denoise_diff_dir, denoise_diff_ind, denoise_gloss_dir, denoise_gloss_ind, denoise_trans_dir, denoise_trans_ind]
     for dn in denoise_nodes:
-        links.new(g_in.outputs[11], dn.inputs[1])  # Normal
-        links.new(g_in.outputs[12], dn.inputs[2])  # Albedo
+        links.new(g_in.outputs[11], denoise_socket(dn, "normal"))
+        links.new(g_in.outputs[12], denoise_socket(dn, "albedo"))
 
     # 2. 连接原始光照进入降噪节点
     links.new(g_in.outputs[0], denoise_diff_dir.inputs[0])

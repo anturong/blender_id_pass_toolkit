@@ -4,6 +4,8 @@ import random
 import colorsys
 import hashlib
 
+from .compat import ramp_type
+
 
 def adjust_saturation(rgba, factor=0.5):
     r, g, b, a = rgba
@@ -99,13 +101,36 @@ def smart_create_node(tree, candidates, label="Node"):
     return None
 
 
+def _normalize(text):
+    """归一化 socket 名称：小写并去掉空格/下划线/括号内容，便于跨版本匹配。
+    例：'Diffuse Direct' / 'DiffDir' / 'Diff Dir' 归一化后都能互相命中。"""
+    import re as _re
+    t = text.lower()
+    t = _re.sub(r'[\(（【\[].*?[\)）】\]]', '', t)  # 去括号内容
+    t = _re.sub(r'[\s_\-]', '', t)                   # 去空格/下划线/连字符
+    return t
+
+
 def find_socket(node, keywords, is_output=True):
+    """按关键词匹配 socket。兼容 Blender 4.x（如 'DiffDir'）与
+    5.x（如 'Diffuse Direct'）两种命名。"""
     sockets = node.outputs if is_output else node.inputs
     if not sockets:
         return None
+    # 第一轮：原始包含匹配（快且保真）
     for kw in keywords:
         for s in sockets:
             if kw.lower() in s.name.lower() or kw.lower() in s.identifier.lower():
+                return s
+    # 第二轮：归一化匹配（去掉空格等差异）
+    norm_kws = [_normalize(kw) for kw in keywords]
+    for s in sockets:
+        sname = _normalize(s.name)
+        sid = _normalize(s.identifier)
+        for nk in norm_kws:
+            if not nk:
+                continue
+            if nk in sname or nk in sid or sname in nk or sid in nk:
                 return s
     return None
 
@@ -133,7 +158,8 @@ def get_or_create_node_group(name):
 
         return g
 
-    for gtype in ['', 'NodeTree', 'CompositorNodeTree']:
+    # 优先合成器类型（5.x 必须显式指定），再退回通用
+    for gtype in ['CompositorNodeTree', 'NodeTree', '']:
         try:
             return store.new(name, type=gtype)
         except Exception:
@@ -251,6 +277,7 @@ def build_colorize_group(group_name, use_constant, user_seed=""):
 
     norm = smart_create_node(group, ['CompositorNodeNormalize'], f"{group_name}_Norm")
     ramp = smart_create_node(group, [
+        ramp_type(),
         'CompositorNodeValToRGB',
         'FunctionNodeColorRamp',
         'FunctionNodeValToRGB',

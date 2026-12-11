@@ -1,5 +1,7 @@
 import bpy
 
+from .compat import new_mix, new_denoise, denoise_socket
+
 
 def build_white_model_group(group_name=None, use_constant=False):
     """构建白模3.1终版节点组"""
@@ -92,127 +94,79 @@ def build_white_model_group(group_name=None, use_constant=False):
 
     # Initialize group nodes
     # Node 混合.004
-    ___004 = group.nodes.new("CompositorNodeMixRGB")
+    ___004 = new_mix(group, blend_type='ADD')
     ___004.name = "混合.004"
     ___004.hide = True
-    ___004.blend_type = 'ADD'
-    ___004.use_alpha = False
-    ___004.use_clamp = False
-    ___004.inputs[0].default_value = 1.0
 
     # Node 降噪.001
-    ___001 = group.nodes.new("CompositorNodeDenoise")
+    ___001 = new_denoise(group, prefilter="Accurate", use_hdr=True)
     ___001.name = "降噪.001"
     ___001.hide = True
-    ___001.prefilter = 'ACCURATE'
-    ___001.use_hdr = True
 
     # Node 降噪.004
-    ___004_1 = group.nodes.new("CompositorNodeDenoise")
+    ___004_1 = new_denoise(group, prefilter="Accurate", use_hdr=True)
     ___004_1.name = "降噪.004"
     ___004_1.hide = True
-    ___004_1.prefilter = 'ACCURATE'
-    ___004_1.use_hdr = True
 
     # Node 降噪.005
-    ___005 = group.nodes.new("CompositorNodeDenoise")
+    ___005 = new_denoise(group, prefilter="Accurate", use_hdr=True)
     ___005.name = "降噪.005"
     ___005.hide = True
-    ___005.prefilter = 'ACCURATE'
-    ___005.use_hdr = True
 
     # Node 降噪.006
-    ___006 = group.nodes.new("CompositorNodeDenoise")
+    ___006 = new_denoise(group, prefilter="Accurate", use_hdr=True)
     ___006.name = "降噪.006"
     ___006.hide = True
-    ___006.prefilter = 'ACCURATE'
-    ___006.use_hdr = True
 
     # Node 混合.003
-    ___003 = group.nodes.new("CompositorNodeMixRGB")
+    ___003 = new_mix(group, blend_type='MULTIPLY')
     ___003.name = "混合.003"
     ___003.hide = True
-    ___003.blend_type = 'MULTIPLY'
-    ___003.use_alpha = False
-    ___003.use_clamp = False
-    ___003.inputs[0].default_value = 1.0
 
     # Node 混合.001
-    ___001_1 = group.nodes.new("CompositorNodeMixRGB")
+    ___001_1 = new_mix(group, blend_type='MULTIPLY')
     ___001_1.name = "混合.001"
     ___001_1.hide = True
-    ___001_1.blend_type = 'MULTIPLY'
-    ___001_1.use_alpha = False
-    ___001_1.use_clamp = False
-    ___001_1.inputs[0].default_value = 1.0
 
     # Node 混合.005
-    ___005_1 = group.nodes.new("CompositorNodeMixRGB")
+    ___005_1 = new_mix(group, blend_type='ADD')
     ___005_1.name = "混合.005"
     ___005_1.hide = True
-    ___005_1.blend_type = 'ADD'
-    ___005_1.use_alpha = False
-    ___005_1.use_clamp = False
-    ___005_1.inputs[0].default_value = 1.0
 
     # Node 降噪.008
-    ___008 = group.nodes.new("CompositorNodeDenoise")
+    ___008 = new_denoise(group, prefilter="Accurate", use_hdr=True)
     ___008.name = "降噪.008"
     ___008.hide = True
-    ___008.prefilter = 'ACCURATE'
-    ___008.use_hdr = True
 
     # Node 混合.009
-    ___009 = group.nodes.new("CompositorNodeMixRGB")
+    ___009 = new_mix(group, blend_type='MULTIPLY')
     ___009.name = "混合.009"
     ___009.hide = True
-    ___009.blend_type = 'MULTIPLY'
-    ___009.use_alpha = False
-    ___009.use_clamp = False
-    ___009.inputs[0].default_value = 1.0
 
     # Node 混合.010
-    ___010 = group.nodes.new("CompositorNodeMixRGB")
+    ___010 = new_mix(group, blend_type='MULTIPLY')
     ___010.name = "混合.010"
     ___010.hide = True
-    ___010.blend_type = 'MULTIPLY'
-    ___010.use_alpha = False
-    ___010.use_clamp = False
-    ___010.inputs[0].default_value = 1.0
 
     # Node 混合.011
-    ___011 = group.nodes.new("CompositorNodeMixRGB")
+    ___011 = new_mix(group, blend_type='ADD')
     ___011.name = "混合.011"
     ___011.hide = True
-    ___011.blend_type = 'ADD'
-    ___011.use_alpha = False
-    ___011.use_clamp = False
-    ___011.inputs[0].default_value = 1.0
 
     # Node 降噪.007
-    ___007 = group.nodes.new("CompositorNodeDenoise")
+    ___007 = new_denoise(group, prefilter="Accurate", use_hdr=True)
     ___007.name = "降噪.007"
     ___007.hide = True
-    ___007.prefilter = 'ACCURATE'
-    ___007.use_hdr = True
 
     # Node 混合.012
-    ___012 = group.nodes.new("CompositorNodeMixRGB")
+    ___012 = new_mix(group, blend_type='ADD')
     ___012.name = "混合.012"
     ___012.hide = True
-    ___012.blend_type = 'ADD'
-    ___012.use_alpha = False
-    ___012.use_clamp = False
-    ___012.inputs[0].default_value = 1.0
 
     # Node 混合.006
-    ___006_1 = group.nodes.new("CompositorNodeMixRGB")
+    ___006_1 = new_mix(group, blend_type='ADD')
     ___006_1.name = "混合.006"
     ___006_1.hide = True
-    ___006_1.blend_type = 'ADD'
-    ___006_1.use_alpha = False
-    ___006_1.use_clamp = False
-    ___006_1.inputs[0].default_value = 1.0
 
     # Node 组输出
     ___ = group.nodes.new("NodeGroupOutput")
@@ -224,22 +178,14 @@ def build_white_model_group(group_name=None, use_constant=False):
     ____1.name = "组输入"
 
     # Node 混合.007
-    ___007_1 = group.nodes.new("CompositorNodeMixRGB")
+    ___007_1 = new_mix(group, blend_type='ADD')
     ___007_1.name = "混合.007"
     ___007_1.hide = True
-    ___007_1.blend_type = 'ADD'
-    ___007_1.use_alpha = False
-    ___007_1.use_clamp = False
-    ___007_1.inputs[0].default_value = 1.0
 
     # Node 混合.008
-    ___008_1 = group.nodes.new("CompositorNodeMixRGB")
+    ___008_1 = new_mix(group, blend_type='ADD')
     ___008_1.name = "混合.008"
     ___008_1.hide = True
-    ___008_1.blend_type = 'ADD'
-    ___008_1.use_alpha = False
-    ___008_1.use_clamp = False
-    ___008_1.inputs[0].default_value = 1.0
 
     # Node Hue/Saturation/Value | 色相/饱和度/明度
     hue_saturation_value____________ = group.nodes.new("CompositorNodeHueSat")
@@ -521,20 +467,83 @@ def build_white_model_group(group_name=None, use_constant=False):
     group.links.new(group.nodes["Reroute | 转接点.001"].outputs[0], group.nodes["Hue/Saturation/Value | 色相/饱和度/明度.001"].inputs[0])
     group.links.new(group.nodes["Reroute | 转接点.009"].outputs[0], group.nodes["Reroute | 转接点.010"].inputs[0])
     group.links.new(group.nodes["Reroute | 转接点.007"].outputs[0], group.nodes["Reroute | 转接点.008"].inputs[0])
-    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], group.nodes["降噪.007"].inputs[1])
-    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], group.nodes["降噪.001"].inputs[1])
-    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], group.nodes["降噪.004"].inputs[1])
-    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], group.nodes["降噪.008"].inputs[1])
-    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], group.nodes["降噪.005"].inputs[1])
-    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], group.nodes["降噪.006"].inputs[1])
-    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], group.nodes["降噪.007"].inputs[2])
-    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], group.nodes["降噪.001"].inputs[2])
-    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], group.nodes["降噪.004"].inputs[2])
-    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], group.nodes["降噪.008"].inputs[2])
-    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], group.nodes["降噪.005"].inputs[2])
-    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], group.nodes["降噪.006"].inputs[2])
+    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], denoise_socket(group.nodes["降噪.007"], "normal"))
+    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], denoise_socket(group.nodes["降噪.001"], "normal"))
+    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], denoise_socket(group.nodes["降噪.004"], "normal"))
+    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], denoise_socket(group.nodes["降噪.008"], "normal"))
+    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], denoise_socket(group.nodes["降噪.005"], "normal"))
+    group.links.new(group.nodes["Reroute | 转接点.003"].outputs[0], denoise_socket(group.nodes["降噪.006"], "normal"))
+    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], denoise_socket(group.nodes["降噪.007"], "albedo"))
+    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], denoise_socket(group.nodes["降噪.001"], "albedo"))
+    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], denoise_socket(group.nodes["降噪.004"], "albedo"))
+    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], denoise_socket(group.nodes["降噪.008"], "albedo"))
+    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], denoise_socket(group.nodes["降噪.005"], "albedo"))
+    group.links.new(group.nodes["Reroute | 转接点.005"].outputs[0], denoise_socket(group.nodes["降噪.006"], "albedo"))
     group.links.new(group.nodes["Reroute | 转接点.006"].outputs[0], group.nodes["混合.006"].inputs[1])
     group.links.new(group.nodes["Reroute | 转接点.008"].outputs[0], group.nodes["混合.007"].inputs[2])
     group.links.new(group.nodes["Reroute | 转接点.010"].outputs[0], group.nodes["混合.008"].inputs[2])
 
+    return group
+
+
+# ============================================================
+# 白模（材质替换模式）—— 3.1.0 起白模通道改用这一套
+# ============================================================
+def build_clay_group(group_name=None, use_constant=False):
+    """白模（材质替换模式）节点组。
+
+    和 build_white_model_group 的根本区别：
+      旧版把 13 路光照通道(DiffDir/GlossCol/TransCol/...)在合成器里重新合成。
+      但凹凸贴图(Bump)、法线、粗糙度贴图造成的高低起伏属于"表面形貌"，
+      在渲染阶段就已经变成了明暗，合成器里无论怎么改都去不掉。
+
+      所以新版不再走合成器合成，而是在渲染白模这一趟之前，
+      把非玻璃材质临时换成纯白无凹凸的 clay 材质（见 clay.py）。
+      渲染出来的图本身就是干净的灰白模型。
+
+      本节点组只负责一件事：去色（饱和度归零）。
+      这样即使环境光是彩色 HDR，白模也是纯灰阶，方便当遮罩或叠色用。
+
+    注意：真正的"去纹理"发生在 clay.py 的材质替换里，不是这里。
+    """
+    name = group_name or "白模材质替换"
+
+    existing = bpy.data.node_groups.get(name)
+    if existing:
+        bpy.data.node_groups.remove(existing, do_unlink=True)
+
+    group = bpy.data.node_groups.new(type="CompositorNodeTree", name=name)
+    group.color_tag = "NONE"
+    group.description = ""
+
+    group.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    group.interface.new_socket(name="Image", in_out="INPUT", socket_type="NodeSocketColor")
+
+    group_input = group.nodes.new("NodeGroupInput")
+    group_input.name = "Group Input"
+    group_input.location = (-420, 0)
+
+    group_output = group.nodes.new("NodeGroupOutput")
+    group_output.name = "Group Output"
+    group_output.location = (300, 0)
+    try:
+        group_output.is_active_output = True
+    except AttributeError:
+        pass
+
+    huesat = group.nodes.new("CompositorNodeHueSat")
+    huesat.name = "去色"
+    huesat.label = "去色 (Saturation=0)"
+    huesat.location = (-100, 0)
+
+    # 按 identifier 定位接口，避免不同版本的下标差异
+    for s in huesat.inputs:
+        ident = (s.identifier or "").lower()
+        if "saturation" in ident:
+            s.default_value = 0.0
+        elif ident == "fac":
+            s.default_value = 1.0
+
+    group.links.new(group_input.outputs[0], huesat.inputs[0])
+    group.links.new(huesat.outputs[0], group_output.inputs[0])
     return group
