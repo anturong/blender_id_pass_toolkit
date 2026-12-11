@@ -1,7 +1,7 @@
 bl_info = {
     "name": "ID通道一键生成",
     "author": "AI & Parametr Studio",
-    "version": (3, 1, 0),
+    "version": (3, 1, 1),
     "blender": (4, 2, 0),
     "location": "3D视图 > 侧边栏(N) > ID通道工具",
     "description": "物体ID/材质ID/深度/白模/降噪/线稿 一键生成（含操作日志）",
@@ -871,7 +871,8 @@ class IDPASS_OT_RenderAll(bpy.types.Operator):
                 snap = clay_mod.apply_clay()
                 logger.info(
                     f"材质替换: {snap['replaced']} 个材质槽 → 纯白 clay；"
-                    f"保留玻璃/透明 {len(snap['kept_glass'])} 种；空槽 {snap['skipped']}"
+                    f"保留玻璃 {len(snap['kept_glass'])} 种"
+                    f"（其中 {len(snap['widened'])} 种已漂白为无色）；空槽 {snap['skipped']}"
                 )
                 if snap["kept_glass"]:
                     logger.detail("保留的玻璃材质: " + ", ".join(snap["kept_glass"]))
